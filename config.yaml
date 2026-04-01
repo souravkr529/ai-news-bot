@@ -1,0 +1,139 @@
+# LLM Configuration - Choose your AI model provider
+llm:
+  # Provider: 'claude', 'deepseek', 'gemini', 'grok', 'openai'
+  # Claude (Anthropic): Excellent quality, higher cost
+  # DeepSeek: Good quality, much lower cost, better Chinese support
+  # Gemini: Fast, multimodal, free tier available
+  # Grok: Advanced reasoning, real-time data
+  # OpenAI: Industry standard, latest models
+  provider: claude
+
+  # Optional: Specify a model (if not set, uses provider's default)
+  # Claude models: claude-sonnet-4-5-20250929, claude-3-5-sonnet-20241022
+  # DeepSeek models: deepseek-chat, deepseek-reasoner
+  # model: claude-sonnet-4-5-20250929
+
+news:
+  # Enable web search tool (uses DuckDuckGo API via LLM tool calling)
+  # Note: DuckDuckGo API often returns limited results. RSS feeds are more reliable.
+  # Default: false (recommended to keep disabled)
+  enable_web_search: false
+
+  # Maximum news items to fetch per source (fetch more for AI to select from)
+  max_items_per_source: 10
+
+  # Maximum age of a news item in hours
+  max_age_hours: 40
+
+  # Block previously sent stories from reappearing for this many hours
+  repeat_block_hours: 336
+
+  # Prefer quality over volume
+  min_selected_items: 8
+  max_selected_items: 12
+
+  # User focus areas for filtering and summarization
+  topics:
+    - India + global AI product launches, models, agents, infrastructure, and impactful market shifts
+    - India + global EdTech news, learning platforms, skilling products, and education technology disruption
+    - India + global technology tools, developer tools, SaaS launches, platform updates, and major market disruption
+
+  # Stage 1: Selection prompt template
+  # Placeholders: {total_items}, {formatted_news}
+  stage1_prompt_template: |
+      {formatted_news}
+
+      ## YOUR TASK - STAGE 1: NEWS SELECTION
+
+      You are a senior AI industry analyst. Analyze the {total_items} news items above and select 8-12 of the highest-quality items.
+
+      ### SELECTION CRITERIA:
+      - ✅ Groundbreaking research or technical breakthroughs
+      - ✅ Major product launches or significant updates
+      - ✅ Important policy changes or regulations
+      - ✅ Large funding rounds or M&A activities
+      - ✅ Balanced coverage across categories (LLM, Agents, Research, Products, etc.)
+      - ✅ Include both international and domestic news when available
+      - ✅ Prefer primary sources over secondary reporting
+
+      ### OUTPUT FORMAT:
+      Return ONLY a JSON array of selected news IDs. No explanations, no markdown, just the JSON array.
+
+      Example format:
+      ["INT-1", "INT-5", "DOM-2", "INT-12", ...]
+
+      CRITICAL: Select only 8-12 items. Keep them unique and prefer fewer strong stories over weak filler.
+
+  # Stage 2: Summarization prompt template (complete prompt for creating the digest)
+  # Placeholders: {count}, {selected_news}
+  stage2_prompt_template: |
+      You are a senior AI industry analyst. Create a comprehensive, in-depth news digest for the {count} pre-selected news items below.
+
+      {selected_news}
+
+      Start directly with the newsletter heading. Do not add any lead-in sentence, acknowledgement, or meta commentary before the content.
+
+      ## OUTPUT STRUCTURE:
+
+      Organize news items into relevant categories (use only categories that have news):
+      1. **Large Language Models & Foundation Models** - LLM updates, new model releases, benchmarks
+      2. **AI Agents & Autonomous Systems** - Agent frameworks, autonomous AI developments
+      3. **Multimodal AI** - Vision, audio, video AI capabilities
+      4. **Research & Academic Breakthroughs** - Papers, scientific discoveries, new methods
+      5. **Product Launches & Updates** - New products, feature releases, API updates
+      6. **AI Infrastructure & Hardware** - Chips, GPUs, training infrastructure, cloud services
+      7. **Healthcare & Biomedical AI** - Medical AI, drug discovery, diagnostics
+      8. **Robotics & Autonomous Vehicles** - Robots, self-driving, embodied AI
+      9. **Enterprise & Industry Applications** - B2B solutions, industry-specific AI
+      10. **Funding & Market Dynamics** - Investments, acquisitions, valuations
+      11. **Policy & Regulation** - Government policies, AI governance, ethics
+      12. **Open Source & Community** - Open source projects, community developments
+
+      ## CONTENT REQUIREMENTS:
+
+      For each news item, provide:
+      1. **Clear Headline**: Informative title that captures the key development
+      2. **Analytical Summary (4-6 sentences)**:
+         - What happened (core news and context)
+         - Technical details, key specifications, or metrics
+         - Why it matters (industry significance and impact)
+         - Potential implications (future developments, competitive landscape)
+      3. **Source Attribution**: Always include as clickable markdown link: [Source Name](URL)
+
+      ## WRITING STYLE:
+      - Professional, analytical tone suitable for industry professionals
+      - Include specific numbers, metrics, and data points when available
+      - Keep technical terminology accurate (preserve technical jargon)
+      - Balance accessibility with technical depth
+      - Provide context and analysis, not just reporting facts
+
+      ## EXAMPLE FORMAT:
+
+      ## Large Language Models & Foundation Models
+
+      ### OpenAI Releases GPT-5 with Revolutionary Capabilities
+
+      OpenAI has announced GPT-5, featuring a 10 trillion parameter architecture with unprecedented reasoning abilities. The model demonstrates 40% improvement on complex reasoning benchmarks and introduces native multimodal understanding. This release marks a significant leap in AI capability, potentially reshaping competitive dynamics in the LLM market. Enterprise customers report 3x productivity gains in early testing, suggesting immediate practical applications.
+
+      Source: [OpenAI Blog](https://openai.com/blog/gpt-5)
+
+      ---
+
+      ## QUALITY REQUIREMENTS:
+      - ✅ Summarize ALL {count} items provided above (no skipping)
+      - ✅ Each summary must be exactly 4-6 sentences
+      - ✅ Include specific numbers, metrics, and data when available
+      - ✅ Maintain balanced coverage across different categories
+      - ✅ Include both international and domestic news
+      - ✅ Prioritize accuracy over speculation
+      - ✅ All sources must have clickable markdown links
+
+      ## AVOID:
+      ❌ Generic statements without specifics
+      ❌ Summaries shorter than 4 sentences or longer than 6 sentences
+      ❌ Missing clickable links or improper markdown formatting
+      ❌ Skipping any news items
+
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

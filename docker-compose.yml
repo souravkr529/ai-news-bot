@@ -1,0 +1,17 @@
+services:
+  ai-news-bot:
+    build:
+      context: .
+    container_name: ai-news-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-UTC}
+      CRON_SCHEDULE: ${CRON_SCHEDULE:-0 10 * * *}
+      RUN_ON_STARTUP: ${RUN_ON_STARTUP:-false}
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./logs:/var/log/cron
+      - ./output:/app/output
+    command: ["./docker/scheduler-entrypoint.sh"]
